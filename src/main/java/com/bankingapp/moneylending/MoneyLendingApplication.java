@@ -9,5 +9,4 @@ public class MoneyLendingApplication {
     public static void main(String[] args) {
         SpringApplication.run(MoneyLendingApplication.class, args);
     }
-
 }

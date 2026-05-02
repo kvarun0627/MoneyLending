@@ -1,19 +1,19 @@
 package com.bankingapp.moneylending.strategyPattern;
 
+import com.bankingapp.moneylending.entity.Loan;
 import org.springframework.stereotype.Component;
 
-@Component
-public class FlatInterestStrategy implements InterestCalculationStrategy {
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+@Component("flat")
+public class FlatInterestStrategy implements InterestCalculationStrategy
+{
 
     @Override
-    public double calculateInterest(double principal, double ratePercent, int tenureMonths)
-    {
-        // Simple flat: interest on original principal for entire tenure
-        return (principal * ratePercent * tenureMonths) / (100 * 12);
-    }
-
-    @Override
-    public String getType() {
-        return "FLAT";
+    public BigDecimal calculate(Loan loan) {
+        return loan.getPrincipal()
+                .multiply(BigDecimal.valueOf(loan.getInterestRate()))
+                .divide(BigDecimal.valueOf(100 * 12), 4, RoundingMode.HALF_UP);
     }
 }

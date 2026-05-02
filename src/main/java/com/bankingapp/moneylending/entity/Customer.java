@@ -1,13 +1,11 @@
 package com.bankingapp.moneylending.entity;
 
+import com.bankingapp.moneylending.enums.CustomerPriority;
 import com.bankingapp.moneylending.enums.KycStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -33,8 +31,12 @@ public class Customer {
     @Enumerated(EnumType.STRING)
     private KycStatus kycStatus = KycStatus.PENDING;
 
+    @Enumerated(EnumType.STRING)
+    private CustomerPriority priority = CustomerPriority.STANDARD;
+
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt;
+
 
     @Version
     private Long version;

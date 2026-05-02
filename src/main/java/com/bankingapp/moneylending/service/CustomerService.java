@@ -30,8 +30,7 @@ public class CustomerService {
 
     @Transactional(readOnly = true)
     public CustomerResponse getCustomer(UUID id) {
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new CustomerNotFoundException(id));
+        Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException(id));
         return toResponse(customer);
     }
 

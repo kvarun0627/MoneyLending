@@ -34,6 +34,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 
+    @ExceptionHandler(LoanNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> handleLoanNotFound(LoanNotFoundException ex)
+    {
+        return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
     private ResponseEntity<Map<String, Object>> buildError(HttpStatus status, String message)
     {
         Map<String, Object> body = new HashMap<>();

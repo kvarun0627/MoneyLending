@@ -1,24 +1,23 @@
 package com.bankingapp.moneylending.strategyPattern;
 
+import com.bankingapp.moneylending.entity.Loan;
 import org.springframework.stereotype.Component;
 
-@Component
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+@Component("reducing")
 public class ReducingInterestStrategy implements InterestCalculationStrategy {
 
     @Override
-    public double calculateInterest(double principal, double ratePercent, int tenureMonths)
-    {
-        // EMI-based: interest reduces as principal is repaid
-        double monthlyRate = ratePercent / (12 * 100);
-        if (monthlyRate == 0) return 0;
+    public BigDecimal calculate(Loan loan) {
+        BigDecimal remaining = loan.getPrincipal()
+                .subtract(loan.getAmountPaid() != null
+                        ? loan.getAmountPaid()
+                        : BigDecimal.ZERO);
 
-        double emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) / (Math.pow(1 + monthlyRate, tenureMonths) - 1);
-        double totalPayable = emi * tenureMonths;
-        return totalPayable - principal;
-    }
-
-    @Override
-    public String getType() {
-        return "REDUCING";
+        return remaining
+                .multiply(BigDecimal.valueOf(loan.getInterestRate()))
+                .divide(BigDecimal.valueOf(100 * 12), 4, RoundingMode.HALF_UP);
     }
 }

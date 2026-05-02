@@ -1,9 +1,11 @@
 package com.bankingapp.moneylending.strategyPattern;
 
 
+import com.bankingapp.moneylending.entity.Loan;
+
+import java.math.BigDecimal;
+
 public interface InterestCalculationStrategy
 {
-    double calculateInterest(double principal, double ratePercent, int tenureMonths);
-
-    String getType();
+    BigDecimal calculate(Loan loan);
 }

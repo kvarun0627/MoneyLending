@@ -1,5 +1,6 @@
 package com.bankingapp.moneylending.strategyPattern;
 
+import com.bankingapp.moneylending.enums.InterestType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -11,12 +12,13 @@ import java.util.Map;
 public class InterestStrategyResolver
 {
 
+    //Spring will DI the Beans of InterestCalculationStrategy
     private final Map<String, InterestCalculationStrategy> strategyMap;
 
-    public InterestCalculationStrategy resolve(String type)
+    public InterestCalculationStrategy resolve(InterestType type)
     {
-        InterestCalculationStrategy strategy = strategyMap.get(type.toLowerCase());
-        // key = "flatInterestStrategy" / "reducingBalanceStrategy" (Spring bean names)
+        InterestCalculationStrategy strategy = strategyMap.get(type.name().toLowerCase());
+
         if (strategy == null) {
             throw new IllegalArgumentException("No strategy found: " + type);
         }

@@ -12,7 +12,6 @@ import com.bankingapp.moneylending.exception.InvalidAccountOperationException;
 import com.bankingapp.moneylending.repository.AccountRepository;
 import com.bankingapp.moneylending.repository.CustomerRepository;
 import lombok.AllArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

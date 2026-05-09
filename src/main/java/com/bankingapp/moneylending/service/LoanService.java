@@ -11,6 +11,7 @@ import com.bankingapp.moneylending.repository.LoanRepository;
 import com.bankingapp.moneylending.strategyPattern.InterestCalculationStrategy;
 import com.bankingapp.moneylending.strategyPattern.InterestStrategyResolver;
 import lombok.AllArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +44,7 @@ public class LoanService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "loan", key = "#loanId")
     public LoanResponse getLoan(UUID loanId)
     {
         Loan loan = loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException(loanId));

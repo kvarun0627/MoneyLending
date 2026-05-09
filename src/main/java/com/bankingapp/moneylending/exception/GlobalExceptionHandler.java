@@ -40,6 +40,18 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidAccountOperationException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidOperation(InvalidAccountOperationException ex)
+    {
+        return buildError(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleAccountNotFound(AccountNotFoundException ex)
+    {
+        return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
     private ResponseEntity<Map<String, Object>> buildError(HttpStatus status, String message)
     {
         Map<String, Object> body = new HashMap<>();

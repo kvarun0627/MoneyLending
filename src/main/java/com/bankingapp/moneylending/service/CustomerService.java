@@ -5,6 +5,7 @@ import com.bankingapp.moneylending.dto.CustomerResponse;
 import com.bankingapp.moneylending.entity.Customer;
 import com.bankingapp.moneylending.exception.CustomerNotFoundException;
 import com.bankingapp.moneylending.repository.CustomerRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,7 @@ public class CustomerService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "customer", key = "#customerId")
     public CustomerResponse getCustomer(UUID id) {
         Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException(id));
         return toResponse(customer);

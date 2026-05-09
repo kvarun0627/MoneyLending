@@ -27,8 +27,6 @@ public class Account
     @Column(precision = 19, scale = 4)
     private BigDecimal balance = BigDecimal.ZERO;
 
-    private String currency = "INR";
-
     @Enumerated(EnumType.STRING)
     private AccountStatus status = AccountStatus.ACTIVE;
 

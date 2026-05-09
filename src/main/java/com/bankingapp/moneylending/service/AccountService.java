@@ -13,6 +13,7 @@ import com.bankingapp.moneylending.repository.AccountRepository;
 import com.bankingapp.moneylending.repository.CustomerRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +52,7 @@ public class AccountService {
         return toResponse(account);
     }
 
-    @CacheEvict(value = "accounts", key = "#accountId")
+    @CachePut(value = "accounts", key = "#accountId")
     @Transactional
     public AccountResponse deposit(UUID accountId, BigDecimal amount) {
         Account account = accountRepository.findById(accountId)
@@ -62,7 +63,7 @@ public class AccountService {
         return toResponse(accountRepository.save(account));
     }
 
-    @CacheEvict(value = "accounts", key = "#accountId")
+    @CachePut(value = "accounts", key = "#accountId")
     @Transactional
     public AccountResponse withdraw(UUID accountId, BigDecimal amount) {
         Account account = accountRepository.findById(accountId)

@@ -1,5 +1,6 @@
 package com.bankingapp.moneylending.service;
 
+import com.bankingapp.moneylending.annotation.Auditable;
 import com.bankingapp.moneylending.dto.CustomerRequest;
 import com.bankingapp.moneylending.dto.CustomerResponse;
 import com.bankingapp.moneylending.entity.Customer;
@@ -21,6 +22,7 @@ public class CustomerService {
     }
 
     @Transactional
+    @Auditable(action = "CREATE_CUSTOMER")
     public CustomerResponse createCustomer(CustomerRequest request) {
         Customer customer = new Customer();
         customer.setName(request.name());

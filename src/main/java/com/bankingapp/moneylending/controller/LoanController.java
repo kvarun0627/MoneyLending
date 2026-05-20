@@ -39,4 +39,9 @@ public class LoanController {
     {
         return ResponseEntity.ok(loanService.calculateMonthlyInterest(id));
     }
+
+    @PatchMapping("/{id}/approve")
+    public ResponseEntity<LoanResponse> approveLoan(@PathVariable UUID id) {
+        return ResponseEntity.ok(loanService.approveLoan(id));
+    }
 }

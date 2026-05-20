@@ -52,6 +52,18 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(LoanAlreadyApprovedException.class)
+    public ResponseEntity<Map<String, Object>> handleLoanAlreadyApproved(
+            LoanAlreadyApprovedException ex) {
+        return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(KycNotVerifiedException.class)
+    public ResponseEntity<Map<String, Object>> handleKycNotVerified(
+            KycNotVerifiedException ex) {
+        return buildError(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
     private ResponseEntity<Map<String, Object>> buildError(HttpStatus status, String message)
     {
         Map<String, Object> body = new HashMap<>();

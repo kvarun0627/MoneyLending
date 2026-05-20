@@ -1,5 +1,6 @@
 package com.bankingapp.moneylending.service;
 
+import com.bankingapp.moneylending.annotation.Auditable;
 import com.bankingapp.moneylending.dto.AccountRequest;
 import com.bankingapp.moneylending.dto.AccountResponse;
 import com.bankingapp.moneylending.entity.Account;
@@ -27,6 +28,7 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final CustomerRepository customerRepository;
 
+    @Auditable(action = "CREATE_ACCOUNT")
     @Transactional
     public AccountResponse createAccount(AccountRequest request) {
         Customer customer = customerRepository
@@ -42,6 +44,7 @@ public class AccountService {
     }
 
     // caching should be done to DTO's only , because when loading a Lazy loaded entity after transaction is completed , it will throw Lazyintialization exception.
+
     @Cacheable(value = "accounts", key = "#accountId")
     @Transactional(readOnly = true)
     public AccountResponse getAccount(UUID accountId)
@@ -51,6 +54,7 @@ public class AccountService {
         return toResponse(account);
     }
 
+    @Auditable(action = "DEPOSIT")
     @CachePut(value = "accounts", key = "#accountId")
     @Transactional
     public AccountResponse deposit(UUID accountId, BigDecimal amount) {
@@ -62,6 +66,7 @@ public class AccountService {
         return toResponse(accountRepository.save(account));
     }
 
+    @Auditable(action = "WITHDRAW")
     @CachePut(value = "accounts", key = "#accountId")
     @Transactional
     public AccountResponse withdraw(UUID accountId, BigDecimal amount) {

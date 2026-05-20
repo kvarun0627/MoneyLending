@@ -1,11 +1,15 @@
 package com.bankingapp.moneylending.service;
 
+import com.bankingapp.moneylending.annotation.Auditable;
 import com.bankingapp.moneylending.dto.LoanRequest;
 import com.bankingapp.moneylending.dto.LoanResponse;
+import com.bankingapp.moneylending.entity.Account;
 import com.bankingapp.moneylending.entity.Customer;
 import com.bankingapp.moneylending.entity.Loan;
-import com.bankingapp.moneylending.exception.CustomerNotFoundException;
-import com.bankingapp.moneylending.exception.LoanNotFoundException;
+import com.bankingapp.moneylending.enums.KycStatus;
+import com.bankingapp.moneylending.enums.LoanStatus;
+import com.bankingapp.moneylending.exception.*;
+import com.bankingapp.moneylending.repository.AccountRepository;
 import com.bankingapp.moneylending.repository.CustomerRepository;
 import com.bankingapp.moneylending.repository.LoanRepository;
 import com.bankingapp.moneylending.strategyPattern.InterestCalculationStrategy;
@@ -25,7 +29,9 @@ public class LoanService {
     private final LoanRepository loanRepository;
     private final InterestStrategyResolver strategyResolver;
     private final CustomerRepository customerRepository;
+    private final AccountRepository accountRepository;
 
+    @Auditable(action = "CREATE_LOAN")
     @Transactional
     public LoanResponse createLoan(LoanRequest request)
     {
@@ -60,6 +66,40 @@ public class LoanService {
         return strategy.calculate(loan);
     }
 
+    @Auditable(action = "APPROVE_LOAN")
+    @Transactional
+    public LoanResponse approveLoan(UUID loanId)
+    {
+
+        Loan loan = loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException(loanId));
+
+        if (loan.getStatus() != LoanStatus.PENDING) {
+            throw new LoanAlreadyApprovedException(loanId);
+        }
+
+        Customer customer = loan.getCustomer();
+        if (customer.getKycStatus() != KycStatus.VERIFIED)
+        {
+            throw new KycNotVerifiedException(customer.getId());
+        }
+
+        // 4. pessimistic lock on account
+        // nobody else can touch this account until we're done
+        Account account = accountRepository.findByCustomerIdWithLock(customer.getId())
+                .orElseThrow(() -> new AccountNotFoundException(customer.getId()));
+
+        // 5. credit principal to account
+        account.setBalance(account.getBalance().add(loan.getPrincipal()));
+
+        // 6. update loan status
+        loan.setStatus(LoanStatus.APPROVED);
+
+        // 7. save both — both succeed or both fail together
+        accountRepository.save(account);
+        loanRepository.save(loan);
+
+        return toResponse(loan);
+    }
     private LoanResponse toResponse(Loan loan) {
         return new LoanResponse(
                 loan.getId(),

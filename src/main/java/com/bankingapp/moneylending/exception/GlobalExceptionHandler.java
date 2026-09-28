@@ -64,6 +64,28 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
     }
 
+    @ExceptionHandler(KycServiceUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleKycServiceUnavailable(
+            KycServiceUnavailableException ex) {
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
+    @ExceptionHandler(NotificationServiceUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleNotificationServiceUnavailable(NotificationServiceUnavailableException ex)
+    {
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidState(IllegalStateException ex) {
+        return buildError(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
     private ResponseEntity<Map<String, Object>> buildError(HttpStatus status, String message)
     {
         Map<String, Object> body = new HashMap<>();

@@ -30,6 +30,8 @@ public class LoanService {
     private final InterestStrategyResolver strategyResolver;
     private final CustomerRepository customerRepository;
     private final AccountRepository accountRepository;
+    private final NotificationService  notificationService;
+
 
     @Auditable(action = "CREATE_LOAN")
     @Transactional
@@ -92,11 +94,20 @@ public class LoanService {
         account.setBalance(account.getBalance().add(loan.getPrincipal()));
 
         // 6. update loan status
-        loan.setStatus(LoanStatus.APPROVED);
+        // Approval disburses the principal immediately, so the loan enters its
+        // active repayment lifecycle at this point.
+        loan.setStatus(LoanStatus.ACTIVE);
 
         // 7. save both — both succeed or both fail together
         accountRepository.save(account);
         loanRepository.save(loan);
+
+        notificationService.publishLoanApproved(
+                customer.getId(),
+                customer.getName(),
+                customer.getEmail(),
+                loan.getPrincipal()
+        );
 
         return toResponse(loan);
     }

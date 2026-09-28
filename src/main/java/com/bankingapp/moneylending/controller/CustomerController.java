@@ -1,5 +1,6 @@
 package com.bankingapp.moneylending.controller;
 
+import com.bankingapp.moneylending.dto.CustomerKycRequest;
 import com.bankingapp.moneylending.dto.CustomerRequest;
 import com.bankingapp.moneylending.dto.CustomerResponse;
 import com.bankingapp.moneylending.service.CustomerService;
@@ -30,5 +31,11 @@ public class CustomerController {
     @GetMapping("/{id}")
     public ResponseEntity<CustomerResponse> getCustomer(@PathVariable UUID id) {
         return ResponseEntity.ok(customerService.getCustomer(id));
+    }
+
+    @PostMapping("/{id}/kyc")
+    public ResponseEntity<CustomerResponse> verifyKyc(@PathVariable UUID id, @Valid @RequestBody CustomerKycRequest request)
+    {
+        return ResponseEntity.ok(customerService.verifyKyc(id, request));
     }
 }
